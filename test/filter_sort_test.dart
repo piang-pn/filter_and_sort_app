@@ -29,15 +29,15 @@ Future<_Popped> _openFilterPage(
           body: Center(
             child: ElevatedButton(
               onPressed: () async {
-                popped.value =
-                    await Navigator.of(context).push<FilterSelection>(
-                  MaterialPageRoute<FilterSelection>(
-                    builder: (_) => FilterSortPage(
-                      initial: initial,
-                      countMatches: countMatches,
-                    ),
-                  ),
-                );
+                popped.value = await Navigator.of(context)
+                    .push<FilterSelection>(
+                      MaterialPageRoute<FilterSelection>(
+                        builder: (_) => FilterSortPage(
+                          initial: initial,
+                          countMatches: countMatches,
+                        ),
+                      ),
+                    );
               },
               child: const Text('open'),
             ),
@@ -67,7 +67,32 @@ Future<void> _tapApply(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('renders every section from the design', (WidgetTester tester) async {
+  group('FilterSelection bookkeeping', () {
+    test('activeCount matches the number of removable chips', () {
+      const FilterSelection selection = FilterSelection(
+        query: 'linen',
+        brands: <String>{'UNIQLO', 'ZARA'},
+        sizes: <String>{'S', 'M'},
+        condition: '90%',
+        minPrice: 100000,
+        maxPrice: 200000,
+        sortBy: 'priceAsc',
+      );
+
+      // 2 brands + 1 query + 2 sizes + 1 condition + 1 price + 1 sort.
+      expect(selection.activeCount, 8);
+    });
+
+    test('empty selection has no active filters', () {
+      const FilterSelection selection = FilterSelection();
+      expect(selection.isEmpty, isTrue);
+      expect(selection.activeCount, 0);
+    });
+  });
+
+  testWidgets('renders every section from the design', (
+    WidgetTester tester,
+  ) async {
     await _openFilterPage(tester);
 
     expect(find.text('Filter & Sort'), findsOneWidget);
@@ -79,14 +104,17 @@ void main() {
     expect(find.text('Clear'), findsOneWidget);
     expect(find.textContaining('Apply Filters'), findsOneWidget);
     expect(
-      find.text('Wider condition filters help good clothes find a second life.'),
+      find.text(
+        'Wider condition filters help good clothes find a second life.',
+      ),
       findsOneWidget,
     );
     expect(find.text('linen, jacket, neutral...'), findsOneWidget);
   });
 
-  testWidgets('pill chips hug their label instead of filling the width',
-      (WidgetTester tester) async {
+  testWidgets('pill chips hug their label instead of filling the width', (
+    WidgetTester tester,
+  ) async {
     await _openFilterPage(tester);
 
     // Regression guard: a Container with `alignment` inside a Wrap expands to
@@ -111,8 +139,9 @@ void main() {
     }
   });
 
-  testWidgets('apply button renders the live match count',
-      (WidgetTester tester) async {
+  testWidgets('apply button renders the live match count', (
+    WidgetTester tester,
+  ) async {
     await _openFilterPage(tester, countMatches: (_) => 7);
 
     expect(find.text('Apply Filters (7)'), findsOneWidget);
@@ -133,8 +162,9 @@ void main() {
     expect(popped.value!.sortBy, 'newest');
   });
 
-  testWidgets('brand chips toggle off when tapped twice',
-      (WidgetTester tester) async {
+  testWidgets('brand chips toggle off when tapped twice', (
+    WidgetTester tester,
+  ) async {
     final _Popped popped = await _openFilterPage(tester);
 
     await _tapChip(tester, 'ZARA');
@@ -144,8 +174,9 @@ void main() {
     expect(popped.value!.brands, isEmpty);
   });
 
-  testWidgets('the added Sort section maps chips to sort keys',
-      (WidgetTester tester) async {
+  testWidgets('the added Sort section maps chips to sort keys', (
+    WidgetTester tester,
+  ) async {
     final _Popped popped = await _openFilterPage(tester);
 
     await _tapChip(tester, 'Harga terendah');
@@ -153,8 +184,9 @@ void main() {
     expect(popped.value!.sortBy, 'priceAsc');
   });
 
-  testWidgets('clear resets every dimension before applying',
-      (WidgetTester tester) async {
+  testWidgets('clear resets every dimension before applying', (
+    WidgetTester tester,
+  ) async {
     final _Popped popped = await _openFilterPage(tester);
 
     await _tapChip(tester, 'UNIQLO');
@@ -175,20 +207,23 @@ void main() {
   });
 
   group('price range snaps to 50k steps', () {
-    testWidgets('slider is divided into nine 50k steps over 50k..500k',
-        (WidgetTester tester) async {
+    testWidgets('slider is divided into nine 50k steps over 50k..500k', (
+      WidgetTester tester,
+    ) async {
       await _openFilterPage(tester);
 
-      final RangeSlider slider =
-          tester.widget<RangeSlider>(find.byType(RangeSlider));
+      final RangeSlider slider = tester.widget<RangeSlider>(
+        find.byType(RangeSlider),
+      );
       expect(slider.min, 50000);
       expect(slider.max, 500000);
       expect(slider.divisions, 9);
       expect((slider.max - slider.min) / slider.divisions!, 50000);
     });
 
-    testWidgets('prices restored from the previous selection are snapped',
-        (WidgetTester tester) async {
+    testWidgets('prices restored from the previous selection are snapped', (
+      WidgetTester tester,
+    ) async {
       final _Popped popped = await _openFilterPage(
         tester,
         initial: const FilterSelection(minPrice: 130000, maxPrice: 470000),
@@ -200,15 +235,18 @@ void main() {
       expect(popped.value!.maxPrice, 450000); // 470k -> nearest 50k step
     });
 
-    testWidgets('every value the slider produces is a multiple of 50k',
-        (WidgetTester tester) async {
+    testWidgets('every value the slider produces is a multiple of 50k', (
+      WidgetTester tester,
+    ) async {
       final _Popped popped = await _openFilterPage(tester);
 
       await tester.ensureVisible(find.byType(RangeSlider));
       await tester.pumpAndSettle();
 
       final Rect track = tester.getRect(find.byType(RangeSlider));
-      await tester.tapAt(Offset(track.left + track.width * 0.35, track.center.dy));
+      await tester.tapAt(
+        Offset(track.left + track.width * 0.35, track.center.dy),
+      );
       await tester.pumpAndSettle();
       await _tapApply(tester);
 
@@ -219,8 +257,9 @@ void main() {
       expect(applied.maxPrice, lessThanOrEqualTo(500000));
     });
 
-    testWidgets('clearing restores the full 50k..500k range',
-        (WidgetTester tester) async {
+    testWidgets('clearing restores the full 50k..500k range', (
+      WidgetTester tester,
+    ) async {
       final _Popped popped = await _openFilterPage(
         tester,
         initial: const FilterSelection(minPrice: 100000, maxPrice: 200000),

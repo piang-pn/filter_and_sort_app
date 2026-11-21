@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../ui/responsive.dart';
 import 'filter_sort.dart';
 import 'search_listing.dart';
 
@@ -16,6 +17,20 @@ import 'search_listing.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
+  static const String _displayName = 'My Bini PiangSigma';
+  static const String _handle = '@RajaIblizMedan';
+  static const String _walletBalance = 'Rp 777.777';
+
+  /// Fallback shown when the avatar image cannot be loaded. Derived from the
+  /// display name so it never drifts out of sync again.
+  static String get _avatarInitials {
+    final List<String> words = _displayName
+        .split(RegExp(r'\s+'))
+        .where((String word) => word.isNotEmpty)
+        .toList();
+    return words.take(2).map((String word) => word[0]).join().toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -23,26 +38,32 @@ class ProfilePage extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const StatusBarRow(),
+            const ContentFrame(
+              maxWidth: kContentMaxWidth,
+              child: StatusBarRow(),
+            ),
             Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.only(bottom: 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _buildHeader(context),
-                    const SizedBox(height: 16),
-                    _buildProfileInfo(context),
-                    const SizedBox(height: 20),
-                    _buildStatsCard(),
-                    const SizedBox(height: 16),
-                    _buildWalletCard(context),
-                    const SizedBox(height: 16),
-                    _buildMenuList(context),
-                    const SizedBox(height: 16),
-                    _buildEcoBanner(),
-                  ],
+              child: ContentFrame(
+                maxWidth: kContentMaxWidth,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _buildHeader(context),
+                      const SizedBox(height: 16),
+                      _buildProfileInfo(context),
+                      const SizedBox(height: 20),
+                      _buildStatsCard(),
+                      const SizedBox(height: 16),
+                      _buildWalletCard(context),
+                      const SizedBox(height: 16),
+                      _buildMenuList(context),
+                      const SizedBox(height: 16),
+                      _buildEcoBanner(),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -173,16 +194,16 @@ class ProfilePage extends StatelessWidget {
                 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtQu4e_4HM2bRfvXKv4JwVmZmBtl7733XFcThHwb3agQ&s=10',
                 fit: BoxFit.cover,
                 errorBuilder: (BuildContext _, Object _, StackTrace? _) =>
-                    const Center(
-                  child: Text(
-                    'RB',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkGreen,
+                    Center(
+                      child: Text(
+                        _avatarInitials,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ),
             ),
           ),
@@ -193,7 +214,7 @@ class ProfilePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 const Text(
-                  'My Bini PiangSigma',
+                  _displayName,
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -203,17 +224,18 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 const Text(
-                  '@RajaIblizMedan',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
-                  ),
+                  _handle,
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 4),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: const <Widget>[
-                    Icon(Icons.star_rounded, size: 16, color: AppColors.darkText),
+                    Icon(
+                      Icons.star_rounded,
+                      size: 16,
+                      color: AppColors.darkText,
+                    ),
                     SizedBox(width: 3),
                     Text(
                       '4.9',
@@ -245,7 +267,11 @@ class ProfilePage extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: const <Widget>[
-                      Icon(Icons.edit_outlined, size: 14, color: AppColors.darkText),
+                      Icon(
+                        Icons.edit_outlined,
+                        size: 14,
+                        color: AppColors.darkText,
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'Edit profile',
@@ -275,9 +301,7 @@ class ProfilePage extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.lightBorder.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: AppColors.lightBorder.withValues(alpha: 0.6)),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -314,10 +338,7 @@ class ProfilePage extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textMuted,
-            ),
+            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -344,7 +365,7 @@ class ProfilePage extends StatelessWidget {
           onTap: () {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('ThriftMate Wallet: Saldo Rp 777.777'),
+                content: Text('ThriftMate Wallet: Saldo $_walletBalance'),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -381,7 +402,7 @@ class ProfilePage extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Rp 777.777',
+                        _walletBalance,
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -413,9 +434,7 @@ class ProfilePage extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: AppColors.lightBorder.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: AppColors.lightBorder.withValues(alpha: 0.6)),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
@@ -432,7 +451,9 @@ class ProfilePage extends StatelessWidget {
             badge: '12 listed',
             onTap: () {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Membuka My Products (12 listed)')),
+                const SnackBar(
+                  content: Text('Membuka My Products (12 listed)'),
+                ),
               );
             },
           ),

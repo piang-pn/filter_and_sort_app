@@ -4,6 +4,7 @@ import '../data/currency.dart';
 import '../data/dummy_products.dart';
 import '../data/product_filter.dart';
 import '../models/product.dart';
+import '../ui/responsive.dart';
 import 'checkout.dart';
 import 'filter_sort.dart';
 import 'profile.dart';
@@ -25,35 +26,35 @@ class _SearchListingPageState extends State<SearchListingPage> {
   FilterSelection _filter = const FilterSelection();
 
   List<Product> get _results => filterProducts(
-        dummyProducts,
-        query: _filter.query,
-        brands: _filter.brands,
-        sizes: _filter.sizes,
-        condition: _filter.condition,
-        minPrice: _filter.minPrice,
-        maxPrice: _filter.maxPrice,
-        sortBy: _filter.sortBy,
-      );
+    dummyProducts,
+    query: _filter.query,
+    brands: _filter.brands,
+    sizes: _filter.sizes,
+    condition: _filter.condition,
+    minPrice: _filter.minPrice,
+    maxPrice: _filter.maxPrice,
+    sortBy: _filter.sortBy,
+  );
 
   Future<void> _openFilterAndSort() async {
-    final FilterSelection? applied =
-        await Navigator.of(context).push<FilterSelection>(
-      MaterialPageRoute<FilterSelection>(
-        builder: (_) => FilterSortPage(
-          initial: _filter,
-          countMatches: (FilterSelection selection) => countMatches(
-            dummyProducts,
-            query: selection.query,
-            brands: selection.brands,
-            sizes: selection.sizes,
-            condition: selection.condition,
-            minPrice: selection.minPrice,
-            maxPrice: selection.maxPrice,
-            sortBy: selection.sortBy,
+    final FilterSelection? applied = await Navigator.of(context)
+        .push<FilterSelection>(
+          MaterialPageRoute<FilterSelection>(
+            builder: (_) => FilterSortPage(
+              initial: _filter,
+              countMatches: (FilterSelection selection) => countMatches(
+                dummyProducts,
+                query: selection.query,
+                brands: selection.brands,
+                sizes: selection.sizes,
+                condition: selection.condition,
+                minPrice: selection.minPrice,
+                maxPrice: selection.maxPrice,
+                sortBy: selection.sortBy,
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
 
     if (applied != null && mounted) {
       setState(() => _filter = applied);
@@ -64,9 +65,7 @@ class _SearchListingPageState extends State<SearchListingPage> {
 
   void _openCheckout(Product product) {
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => CheckoutPage(product: product),
-      ),
+      MaterialPageRoute<void>(builder: (_) => CheckoutPage(product: product)),
     );
   }
 
@@ -79,12 +78,25 @@ class _SearchListingPageState extends State<SearchListingPage> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const StatusBarRow(),
-            _buildHeader(results.length),
-            _buildSearchLauncher(),
-            if (_filter.activeCount > 0) _buildActiveFilters(),
+            // The catalogue is centred and capped on tablets/desktop; on a
+            // phone the cap is wider than the screen, so nothing moves.
             Expanded(
-              child: results.isEmpty ? _buildEmptyState() : _buildGrid(results),
+              child: ContentFrame(
+                maxWidth: kCatalogMaxWidth,
+                child: Column(
+                  children: <Widget>[
+                    const StatusBarRow(),
+                    _buildHeader(results.length),
+                    _buildSearchLauncher(),
+                    if (_filter.activeCount > 0) _buildActiveFilters(),
+                    Expanded(
+                      child: results.isEmpty
+                          ? _buildEmptyState()
+                          : _buildGrid(results),
+                    ),
+                  ],
+                ),
+              ),
             ),
             _buildBottomNav(),
           ],
@@ -140,8 +152,11 @@ class _SearchListingPageState extends State<SearchListingPage> {
                 ),
                 child: Row(
                   children: <Widget>[
-                    const Icon(Icons.search,
-                        size: 20, color: AppColors.textMuted),
+                    const Icon(
+                      Icons.search,
+                      size: 20,
+                      color: AppColors.textMuted,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -178,51 +193,63 @@ class _SearchListingPageState extends State<SearchListingPage> {
     final List<Widget> chips = <Widget>[];
 
     if (_filter.query.trim().isNotEmpty) {
-      chips.add(_RemovableChip(
-        label: _filter.query.trim(),
-        onRemove: () => setState(() => _filter = _filter.copyWith(query: '')),
-      ));
+      chips.add(
+        _RemovableChip(
+          label: _filter.query.trim(),
+          onRemove: () => setState(() => _filter = _filter.copyWith(query: '')),
+        ),
+      );
     }
     for (final String brand in _filter.brands) {
-      chips.add(_RemovableChip(
-        label: brand,
-        onRemove: () => setState(() {
-          final Set<String> next = <String>{..._filter.brands}..remove(brand);
-          _filter = _filter.copyWith(brands: next);
-        }),
-      ));
+      chips.add(
+        _RemovableChip(
+          label: brand,
+          onRemove: () => setState(() {
+            final Set<String> next = <String>{..._filter.brands}..remove(brand);
+            _filter = _filter.copyWith(brands: next);
+          }),
+        ),
+      );
     }
     for (final String size in _filter.sizes) {
-      chips.add(_RemovableChip(
-        label: 'Size $size',
-        onRemove: () => setState(
-          () => _filter = _filter.copyWith(sizes: const <String>{}),
+      chips.add(
+        _RemovableChip(
+          label: 'Size $size',
+          onRemove: () => setState(() {
+            final Set<String> next = <String>{..._filter.sizes}..remove(size);
+            _filter = _filter.copyWith(sizes: next);
+          }),
         ),
-      ));
+      );
     }
     if (_filter.condition != null) {
-      chips.add(_RemovableChip(
-        label: _filter.condition!,
-        onRemove: () => setState(
-          () => _filter = _filter.copyWith(clearCondition: true),
+      chips.add(
+        _RemovableChip(
+          label: _filter.condition!,
+          onRemove: () =>
+              setState(() => _filter = _filter.copyWith(clearCondition: true)),
         ),
-      ));
+      );
     }
     if (_filter.minPrice != 50000 || _filter.maxPrice != 500000) {
-      chips.add(_RemovableChip(
-        label:
-            '${formatRupiah(_filter.minPrice)} - ${formatRupiah(_filter.maxPrice)}',
-        onRemove: () => setState(
-          () => _filter = _filter.copyWith(minPrice: 50000, maxPrice: 500000),
+      chips.add(
+        _RemovableChip(
+          label:
+              '${formatRupiah(_filter.minPrice)} - ${formatRupiah(_filter.maxPrice)}',
+          onRemove: () => setState(
+            () => _filter = _filter.copyWith(minPrice: 50000, maxPrice: 500000),
+          ),
         ),
-      ));
+      );
     }
     if (_filter.sortBy != 'newest') {
-      chips.add(_RemovableChip(
-        label: _sortLabel(_filter.sortBy),
-        onRemove: () =>
-            setState(() => _filter = _filter.copyWith(sortBy: 'newest')),
-      ));
+      chips.add(
+        _RemovableChip(
+          label: _sortLabel(_filter.sortBy),
+          onRemove: () =>
+              setState(() => _filter = _filter.copyWith(sortBy: 'newest')),
+        ),
+      );
     }
 
     return SizedBox(
@@ -256,20 +283,37 @@ class _SearchListingPageState extends State<SearchListingPage> {
   // ----------------------------------------------------------------- body ---
 
   Widget _buildGrid(List<Product> results) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      itemCount: results.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
-        childAspectRatio: 0.58,
-      ),
-      itemBuilder: (BuildContext context, int index) {
-        final Product product = results[index];
-        return ProductGridCard(
-          product: product,
-          onTap: () => _openCheckout(product),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        const double horizontalPadding = 20;
+        const double spacing = 14;
+        final int columns = catalogColumnsFor(constraints.maxWidth);
+        final double availableWidth =
+            constraints.maxWidth - horizontalPadding * 2;
+        final double cardWidth =
+            (availableWidth - spacing * (columns - 1)) / columns;
+
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(
+            horizontalPadding,
+            16,
+            horizontalPadding,
+            16,
+          ),
+          itemCount: results.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            mainAxisSpacing: spacing,
+            crossAxisSpacing: spacing,
+            childAspectRatio: catalogCardAspectRatio(cardWidth),
+          ),
+          itemBuilder: (BuildContext context, int index) {
+            final Product product = results[index];
+            return ProductGridCard(
+              product: product,
+              onTap: () => _openCheckout(product),
+            );
+          },
         );
       },
     );
@@ -307,8 +351,10 @@ class _SearchListingPageState extends State<SearchListingPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
               ),
               child: const Text(
                 'Reset filters',
@@ -347,15 +393,18 @@ class ThriftBottomNav extends StatelessWidget {
         color: AppColors.white,
         border: Border(top: BorderSide(color: AppColors.lightBorder)),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: <Widget>[
-          _navItem(context, 0, Icons.home_outlined, 'Home'),
-          _navItem(context, 1, Icons.search_rounded, 'Search'),
-          _navItem(context, 2, Icons.add_circle_outline_rounded, 'Sell'),
-          _navItem(context, 3, Icons.shopping_bag_outlined, 'Orders'),
-          _navItem(context, 4, Icons.person_outline_rounded, 'Profile'),
-        ],
+      child: ContentFrame(
+        maxWidth: kCatalogMaxWidth,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: <Widget>[
+            _navItem(context, 0, Icons.home_outlined, 'Home'),
+            _navItem(context, 1, Icons.search_rounded, 'Search'),
+            _navItem(context, 2, Icons.add_circle_outline_rounded, 'Sell'),
+            _navItem(context, 3, Icons.shopping_bag_outlined, 'Orders'),
+            _navItem(context, 4, Icons.person_outline_rounded, 'Profile'),
+          ],
+        ),
       ),
     );
   }
@@ -385,18 +434,16 @@ class ThriftBottomNav extends StatelessWidget {
             );
           }
         } else if (index == 4) {
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) => const ProfilePage(),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()));
         } else {
           final List<String> names = <String>[
             'Home',
             'Search',
             'Sell',
             'Orders',
-            'Profile'
+            'Profile',
           ];
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -551,8 +598,11 @@ class ProductGridCard extends StatelessWidget {
                   borderRadius: BorderRadius.vertical(top: Radius.circular(11)),
                 ),
                 child: const Center(
-                  child: Icon(Icons.image_outlined,
-                      size: 28, color: AppColors.textMuted),
+                  child: Icon(
+                    Icons.image_outlined,
+                    size: 28,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ),
             ),
@@ -599,7 +649,9 @@ class ProductGridCard extends StatelessWidget {
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.sageFill,
                             borderRadius: BorderRadius.circular(6),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../ui/responsive.dart';
+
 /// Palette taken from the Figma reference (`lib/desing/searchandfilter.png`).
 class AppColors {
   static const Color cream = Color(0xFFF5F3EA);
@@ -54,10 +56,11 @@ class FilterSelection {
       maxPrice == 500000 &&
       sortBy == 'newest';
 
+  /// Number of removable chips the listing page will show for this selection.
   int get activeCount =>
       brands.length +
       (query.trim().isEmpty ? 0 : 1) +
-      (sizes.isEmpty ? 0 : 1) +
+      sizes.length +
       (condition == null ? 0 : 1) +
       (minPrice == 50000 && maxPrice == 500000 ? 0 : 1) +
       (sortBy == 'newest' ? 0 : 1);
@@ -154,7 +157,9 @@ class _FilterSortPageState extends State<FilterSortPage> {
     final double start = _snapPrice(widget.initial.minPrice.toDouble());
     final double end = _snapPrice(widget.initial.maxPrice.toDouble());
     _price = RangeValues(start, end < start ? start : end);
-    _size = widget.initial.sizes.length == 1 ? widget.initial.sizes.first : null;
+    _size = widget.initial.sizes.length == 1
+        ? widget.initial.sizes.first
+        : null;
     _condition = widget.initial.condition;
     _sortBy = widget.initial.sortBy;
   }
@@ -162,8 +167,8 @@ class _FilterSortPageState extends State<FilterSortPage> {
   /// Membulatkan harga ke kelipatan [_priceStep] terdekat, tetap di dalam
   /// batas slider.
   static double _snapPrice(double value) {
-    final double steps =
-        ((value - _priceBounds.start) / _priceStep).roundToDouble();
+    final double steps = ((value - _priceBounds.start) / _priceStep)
+        .roundToDouble();
     return (_priceBounds.start + steps * _priceStep)
         .clamp(_priceBounds.start, _priceBounds.end)
         .toDouble();
@@ -176,14 +181,14 @@ class _FilterSortPageState extends State<FilterSortPage> {
   }
 
   FilterSelection get _selection => FilterSelection(
-        query: _searchController.text,
-        brands: _brands,
-        sizes: _size == null ? const <String>{} : <String>{_size!},
-        condition: _condition,
-        minPrice: _price.start.round(),
-        maxPrice: _price.end.round(),
-        sortBy: _sortBy,
-      );
+    query: _searchController.text,
+    brands: _brands,
+    sizes: _size == null ? const <String>{} : <String>{_size!},
+    condition: _condition,
+    minPrice: _price.start.round(),
+    maxPrice: _price.end.round(),
+    sortBy: _sortBy,
+  );
 
   int get _matchCount => widget.countMatches?.call(_selection) ?? 0;
 
@@ -211,21 +216,24 @@ class _FilterSortPageState extends State<FilterSortPage> {
       body: Column(
         children: <Widget>[
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const StatusBarRow(),
-                  _buildHeader(),
-                  _buildSearchField(),
-                  _buildBrandsSection(),
-                  _buildSizeSection(),
-                  _buildPriceSection(),
-                  _buildConditionSection(),
-                  _buildSortSection(),
-                  _buildInfoBanner(),
-                ],
+            child: ContentFrame(
+              maxWidth: kContentMaxWidth,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    const StatusBarRow(),
+                    _buildHeader(),
+                    _buildSearchField(),
+                    _buildBrandsSection(),
+                    _buildSizeSection(),
+                    _buildPriceSection(),
+                    _buildConditionSection(),
+                    _buildSortSection(),
+                    _buildInfoBanner(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -338,7 +346,8 @@ class _FilterSortPageState extends State<FilterSortPage> {
               label: size,
               isSelected: _size == size,
               isCircle: true,
-              onSelected: () => setState(() => _size = _size == size ? null : size),
+              onSelected: () =>
+                  setState(() => _size = _size == size ? null : size),
             ),
         ],
       ),
@@ -394,7 +403,8 @@ class _FilterSortPageState extends State<FilterSortPage> {
                 _formatShortPrice(_price.start.round()),
                 _formatShortPrice(_price.end.round()),
               ),
-              onChanged: (RangeValues values) => setState(() => _price = values),
+              onChanged: (RangeValues values) =>
+                  setState(() => _price = values),
             ),
           ),
         ],
@@ -479,50 +489,56 @@ class _FilterSortPageState extends State<FilterSortPage> {
         border: Border(top: BorderSide(color: AppColors.lightBorder)),
       ),
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            flex: 2,
-            child: OutlinedButton(
-              onPressed: _resetAll,
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                side: const BorderSide(color: AppColors.darkGreen),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+      child: ContentFrame(
+        maxWidth: kContentMaxWidth,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              flex: 2,
+              child: OutlinedButton(
+                onPressed: _resetAll,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  side: const BorderSide(color: AppColors.darkGreen),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-              ),
-              child: const Text(
-                'Clear',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
+                child: const Text(
+                  'Clear',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                  ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 4,
-            child: ElevatedButton(
-              onPressed: _apply,
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-                backgroundColor: AppColors.darkGreen,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 4,
+              child: ElevatedButton(
+                onPressed: _apply,
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  backgroundColor: AppColors.darkGreen,
+                  foregroundColor: AppColors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Apply Filters ($_matchCount)',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-              child: Text(
-                'Apply Filters ($_matchCount)',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -557,7 +573,11 @@ class StatusBarRow extends StatelessWidget {
             ),
             Row(
               children: <Widget>[
-                Icon(Icons.signal_cellular_alt, size: 16, color: AppColors.darkText),
+                Icon(
+                  Icons.signal_cellular_alt,
+                  size: 16,
+                  color: AppColors.darkText,
+                ),
                 SizedBox(width: 5),
                 Icon(Icons.wifi, size: 16, color: AppColors.darkText),
                 SizedBox(width: 5),
@@ -615,8 +635,9 @@ class _PillChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color fill = isSelected ? AppColors.darkGreen : AppColors.white;
     final Color labelColor = isSelected ? AppColors.white : AppColors.darkText;
-    final Color borderColor =
-        isSelected ? AppColors.darkGreen : AppColors.lightBorder;
+    final Color borderColor = isSelected
+        ? AppColors.darkGreen
+        : AppColors.lightBorder;
 
     final Text labelText = Text(
       label,

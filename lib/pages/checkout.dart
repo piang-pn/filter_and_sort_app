@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/currency.dart';
 import '../models/product.dart';
+import '../ui/responsive.dart';
 import 'filter_sort.dart';
 
 /// Checkout screen built from the supplied Figma frame.
@@ -120,28 +121,35 @@ class _CheckoutPageState extends State<CheckoutPage> {
       body: SafeArea(
         child: Column(
           children: <Widget>[
-            const StatusBarRow(),
-            _buildHeader(),
+            ContentFrame(
+              maxWidth: kContentMaxWidth,
+              child: Column(
+                children: <Widget>[const StatusBarRow(), _buildHeader()],
+              ),
+            ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _buildProductCard(),
-                    const _SectionLabel('Shipping Address'),
-                    _buildAddressCard(),
-                    const _SectionLabel('Delivery Courier'),
-                    for (int i = 0; i < _couriers.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: 10),
-                      _buildCourierCard(i),
+              child: ContentFrame(
+                maxWidth: kContentMaxWidth,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      _buildProductCard(),
+                      const _SectionLabel('Shipping Address'),
+                      _buildAddressCard(),
+                      const _SectionLabel('Delivery Courier'),
+                      for (int i = 0; i < _couriers.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(height: 10),
+                        _buildCourierCard(i),
+                      ],
+                      const _SectionLabel('Payment Methods'),
+                      for (int i = 0; i < _payments.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(height: 10),
+                        _buildPaymentCard(i),
+                      ],
                     ],
-                    const _SectionLabel('Payment Methods'),
-                    for (int i = 0; i < _payments.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(height: 10),
-                      _buildPaymentCard(i),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -336,59 +344,62 @@ class _CheckoutPageState extends State<CheckoutPage> {
         border: Border(top: BorderSide(color: AppColors.lightBorder)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            flex: 2,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const Text(
-                  'Total Price',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 2),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    formatRupiah(_total),
-                    key: const ValueKey<String>('checkout-total'),
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.darkText,
+      child: ContentFrame(
+        maxWidth: kContentMaxWidth,
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              flex: 2,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Text(
+                    'Total Price',
+                    style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  ),
+                  const SizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      formatRupiah(_total),
+                      key: const ValueKey<String>('checkout-total'),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkText,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 5,
-            child: SizedBox(
-              height: 56,
-              child: ElevatedButton(
-                key: const ValueKey<String>('pay-now'),
-                onPressed: _confirmPayment,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkGreen,
-                  foregroundColor: AppColors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 5,
+              child: SizedBox(
+                height: 56,
+                child: ElevatedButton(
+                  key: const ValueKey<String>('pay-now'),
+                  onPressed: _confirmPayment,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkGreen,
+                    foregroundColor: AppColors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                ),
-                child: const Text(
-                  'Pay Now',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  child: const Text(
+                    'Pay Now',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

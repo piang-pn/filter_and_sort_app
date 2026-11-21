@@ -5,18 +5,15 @@ import 'package:filter_and_sort_app/pages/profile.dart';
 import 'package:filter_and_sort_app/pages/search_listing.dart';
 
 void main() {
-  testWidgets('renders all profile screen sections from the design',
-      (WidgetTester tester) async {
+  testWidgets('renders all profile screen sections from the design', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: ProfilePage(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: ProfilePage()));
     await tester.pumpAndSettle();
 
     // 1. Status bar & Header
@@ -26,8 +23,8 @@ void main() {
     expect(find.byIcon(Icons.settings_outlined), findsWidgets);
 
     // 2. Profile Details
-    expect(find.text('Ryan S Banjarnahor'), findsOneWidget);
-    expect(find.text('@ryanmarbun'), findsOneWidget);
+    expect(find.text('My Bini PiangSigma'), findsOneWidget);
+    expect(find.text('@RajaIblizMedan'), findsOneWidget);
     expect(find.text('4.9'), findsOneWidget);
     expect(find.text('  ·  24 reviews'), findsOneWidget);
     expect(find.text('Edit profile'), findsOneWidget);
@@ -42,7 +39,7 @@ void main() {
 
     // 4. ThriftMate Wallet Card
     expect(find.text('ThriftMate Wallet'), findsOneWidget);
-    expect(find.text('Rp 650.000'), findsOneWidget);
+    expect(find.text('Rp 777.777'), findsOneWidget);
     expect(find.byIcon(Icons.account_balance_wallet_outlined), findsOneWidget);
 
     // 5. Menu List Items
@@ -69,38 +66,32 @@ void main() {
     expect(find.text('Profile'), findsOneWidget);
   });
 
-  testWidgets('tapping wallet card shows snackbar feedback',
-      (WidgetTester tester) async {
+  testWidgets('tapping wallet card shows snackbar feedback', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: ProfilePage(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: ProfilePage()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Rp 650.000'));
+    await tester.tap(find.text('Rp 777.777'));
     await tester.pump();
 
-    expect(find.text('ThriftMate Wallet: Saldo Rp 650.000'), findsOneWidget);
+    expect(find.text('ThriftMate Wallet: Saldo Rp 777.777'), findsOneWidget);
   });
 
-  testWidgets('tapping bottom nav profile tab from Search opens ProfilePage',
-      (WidgetTester tester) async {
+  testWidgets('tapping bottom nav profile tab from Search opens ProfilePage', (
+    WidgetTester tester,
+  ) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: SearchListingPage(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: SearchListingPage()));
     await tester.pumpAndSettle();
 
     expect(find.byType(SearchListingPage), findsOneWidget);
@@ -111,7 +102,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProfilePage), findsOneWidget);
-    expect(find.text('Ryan S Banjarnahor'), findsOneWidget);
+    expect(find.text('My Bini PiangSigma'), findsOneWidget);
 
     // Tap Search tab to navigate back
     await tester.tap(find.text('Search'));
