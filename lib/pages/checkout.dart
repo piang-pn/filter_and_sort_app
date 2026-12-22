@@ -569,18 +569,16 @@ class _CircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.lightBorder),
+    return IconButton(
+      onPressed: onTap,
+      icon: Icon(icon, size: 22, color: AppColors.darkText),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.white,
+        fixedSize: const Size(44, 44),
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(
+          side: BorderSide(color: AppColors.lightBorder),
         ),
-        child: Icon(icon, size: 22, color: AppColors.darkText),
       ),
     );
   }

@@ -31,6 +31,15 @@ class ProfilePage extends StatelessWidget {
     return words.take(2).map((String word) => word[0]).join().toUpperCase();
   }
 
+  static final ButtonStyle _circleIconButtonStyle = IconButton.styleFrom(
+    backgroundColor: AppColors.white,
+    fixedSize: const Size(44, 44),
+    padding: EdgeInsets.zero,
+    shape: const CircleBorder(
+      side: BorderSide(color: AppColors.lightBorder),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,8 +102,8 @@ class ProfilePage extends StatelessWidget {
             ),
           ),
           // Notification bell button with unread green dot
-          GestureDetector(
-            onTap: () {
+          IconButton(
+            onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Tidak ada notifikasi baru.'),
@@ -102,42 +111,35 @@ class ProfilePage extends StatelessWidget {
                 ),
               );
             },
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.lightBorder),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: <Widget>[
-                  const Icon(
-                    Icons.notifications_none_rounded,
-                    size: 22,
-                    color: AppColors.darkText,
-                  ),
-                  Positioned(
-                    top: 10,
-                    right: 12,
-                    child: Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: AppColors.darkGreen,
-                        shape: BoxShape.circle,
-                      ),
+            style: _circleIconButtonStyle,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: <Widget>[
+                const Icon(
+                  Icons.notifications_none_rounded,
+                  size: 22,
+                  color: AppColors.darkText,
+                ),
+                Positioned(
+                  top: -1,
+                  right: 1,
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: const BoxDecoration(
+                      color: AppColors.darkGreen,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 10),
           // Settings button
-          GestureDetector(
-            onTap: () {
+          IconButton(
+            onPressed: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Menu Pengaturan dibuka.'),
@@ -145,19 +147,11 @@ class ProfilePage extends StatelessWidget {
                 ),
               );
             },
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.lightBorder),
-              ),
-              child: const Icon(
-                Icons.settings_outlined,
-                size: 22,
-                color: AppColors.darkText,
-              ),
+            style: _circleIconButtonStyle,
+            icon: const Icon(
+              Icons.settings_outlined,
+              size: 22,
+              color: AppColors.darkText,
             ),
           ),
         ],

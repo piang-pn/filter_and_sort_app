@@ -140,13 +140,6 @@ class _FilterSortPageState extends State<FilterSortPage> {
     '90%',
     'Like New',
   ];
-  static const List<(String, String)> _sortOptions = <(String, String)>[
-    ('Terbaru', 'newest'),
-    ('Harga terendah', 'priceAsc'),
-    ('Harga tertinggi', 'priceDesc'),
-    ('Terpopuler', 'popular'),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -433,20 +426,50 @@ class _FilterSortPageState extends State<FilterSortPage> {
   }
 
   /// Sort control — not in the Figma frame, added because the screen is titled
-  /// "Filter & Sort". Styled exactly like the other chip groups.
+  /// "Filter & Sort". Uses a SegmentedButton styled with the same palette as
+  /// the chip groups so it stays consistent with the rest of the screen.
   Widget _buildSortSection() {
     return _Section(
       label: 'Sort',
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        children: <Widget>[
-          for (final (String label, String value) in _sortOptions)
-            _PillChip(
-              label: label,
-              isSelected: _sortBy == value,
-              onSelected: () => setState(() => _sortBy = value),
-            ),
+      child: SegmentedButton<String>(
+        showSelectedIcon: false,
+        selected: <String>{_sortBy},
+        onSelectionChanged: (Set<String> selected) =>
+            setState(() => _sortBy = selected.first),
+        style: ButtonStyle(
+          visualDensity: VisualDensity.compact,
+          padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          ),
+          backgroundColor: WidgetStateProperty.resolveWith<Color?>((
+            Set<WidgetState> states,
+          ) {
+            return states.contains(WidgetState.selected)
+                ? AppColors.darkGreen
+                : AppColors.white;
+          }),
+          foregroundColor: WidgetStateProperty.resolveWith<Color?>((
+            Set<WidgetState> states,
+          ) {
+            return states.contains(WidgetState.selected)
+                ? AppColors.white
+                : AppColors.darkText;
+          }),
+          side: const WidgetStatePropertyAll<BorderSide>(
+            BorderSide(color: AppColors.lightBorder),
+          ),
+          shape: WidgetStatePropertyAll<OutlinedBorder>(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(21)),
+          ),
+          textStyle: const WidgetStatePropertyAll<TextStyle>(
+            TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+        segments: const <ButtonSegment<String>>[
+          ButtonSegment<String>(value: 'newest', label: Text('Terbaru')),
+          ButtonSegment<String>(value: 'priceAsc', label: Text('Termurah')),
+          ButtonSegment<String>(value: 'priceDesc', label: Text('Termahal')),
+          ButtonSegment<String>(value: 'popular', label: Text('Populer')),
         ],
       ),
     );
@@ -591,7 +614,7 @@ class StatusBarRow extends StatelessWidget {
   }
 }
 
-/// 48x48 circular outlined icon button from the design header.
+/// 44x44 circular outlined icon button from the design header.
 class _CircleIconButton extends StatelessWidget {
   const _CircleIconButton({required this.icon, required this.onTap});
 
@@ -600,18 +623,16 @@ class _CircleIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.lightBorder),
+    return IconButton(
+      onPressed: onTap,
+      icon: Icon(icon, size: 22, color: AppColors.darkText),
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.white,
+        fixedSize: const Size(44, 44),
+        padding: EdgeInsets.zero,
+        shape: const CircleBorder(
+          side: BorderSide(color: AppColors.lightBorder),
         ),
-        child: Icon(icon, size: 22, color: AppColors.darkText),
       ),
     );
   }

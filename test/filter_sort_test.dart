@@ -174,12 +174,16 @@ void main() {
     expect(popped.value!.brands, isEmpty);
   });
 
-  testWidgets('the added Sort section maps chips to sort keys', (
+  testWidgets('the added Sort section maps segments to sort keys', (
     WidgetTester tester,
   ) async {
     final _Popped popped = await _openFilterPage(tester);
 
-    await _tapChip(tester, 'Harga terendah');
+    expect(find.byType(SegmentedButton<String>), findsOneWidget);
+    await tester.ensureVisible(find.text('Termurah'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Termurah'));
+    await tester.pumpAndSettle();
     await _tapApply(tester);
     expect(popped.value!.sortBy, 'priceAsc');
   });
@@ -191,7 +195,10 @@ void main() {
 
     await _tapChip(tester, 'UNIQLO');
     await _tapChip(tester, '90%');
-    await _tapChip(tester, 'Terpopuler');
+    await tester.ensureVisible(find.text('Populer'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Populer'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Clear'));
     await tester.pumpAndSettle();
